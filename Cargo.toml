@@ -1,5 +1,10 @@
 [package]
-name = "libudev-azul"
+# The git manifest keeps the UPSTREAM name `libudev-sys` so a
+# `[patch.crates-io] libudev-sys = { git = ... }` substitutes it for the
+# transitive `gilrs-core -> libudev-sys` dependency (cargo matches a patch by
+# the crate's own name). The SAME tree is published to crates.io as the
+# `libudev-azul` package (see the git tag / release notes) for discoverability.
+name = "libudev-sys"
 version = "0.1.4"
 edition = "2018"
 license = "MIT"
