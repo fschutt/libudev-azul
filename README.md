@@ -1,4 +1,4 @@
-# libudev-azul
+# libudev-sys-azul
 
 A `dlopen`-based drop-in fork of [`libudev-sys`](https://github.com/dcuddeback/libudev-sys) `0.1.4`.
 
@@ -10,7 +10,7 @@ is loaded:
   runs `pkg_config::find_library("libudev").unwrap()`), which **fails when
   cross-compiling** to a host that has no `libudev` (e.g.
   `cargo build --target x86_64-unknown-linux-gnu` from macOS).
-- **`libudev-azul`** has **no `build.rs` and no `links = "libudev"`**. Every
+- **`libudev-sys-azul`** has **no `build.rs` and no `links = "libudev"`**. Every
   function loads `libudev.so` lazily at *runtime* via
   [`libloading`](https://crates.io/crates/libloading) and dispatches through a
   function pointer.
@@ -29,20 +29,24 @@ cross-compile its gamepad support (`gilrs`) without a host `libudev`.
 
 ## Usage
 
-As a transparent replacement for `libudev-sys` (so consumers like `gilrs` build
-unmodified), either rename the dependency:
+As a transparent replacement for `libudev-sys` (so consumers build unmodified),
+rename the dependency in the crate that depends on `libudev-sys`:
 
 ```toml
 [dependencies]
-libudev-sys = { package = "libudev-azul", version = "0.1" }
+libudev-sys = { package = "libudev-sys-azul", version = "0.1" }
 ```
 
-or redirect it across your whole dependency graph:
+The local name stays `libudev-sys`, so the dependent's `extern crate`/`use
+libudev_sys` and `libudev-sys/...` feature refs keep working unchanged.
 
-```toml
-[patch.crates-io]
-libudev-sys = { package = "libudev-azul", version = "0.1" }
-```
+> **Note — you cannot do this with `[patch.crates-io]`.** Cargo's `[patch]`
+> table matches the replacement to the patched crate *by name* and ignores a
+> `package =` rename (it emits `patch ... was not used in the crate graph` and
+> resolves the original `libudev-sys` instead). To push this fork down a
+> transitive chain you must republish each intermediate crate with the dependency
+> rename baked in — which is exactly why the whole gilrs chain exists as `-azul`
+> forks: `gilrs-azul` → `gilrs-core-azul` → `libudev-sys-azul`.
 
 ## Credit
 

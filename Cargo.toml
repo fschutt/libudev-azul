@@ -1,10 +1,11 @@
 [package]
-# The git manifest keeps the UPSTREAM name `libudev-sys` so a
-# `[patch.crates-io] libudev-sys = { git = ... }` substitutes it for the
-# transitive `gilrs-core -> libudev-sys` dependency (cargo matches a patch by
-# the crate's own name). The SAME tree is published to crates.io as the
-# `libudev-azul` package (see the git tag / release notes) for discoverability.
-name = "libudev-sys"
+# Published to crates.io under the distinct name `libudev-sys-azul` (the upstream
+# name `libudev-sys` is owned by dcuddeback). Consumers redirect the dependency
+# with a `package =` rename — e.g. `libudev-sys = { package = "libudev-sys-azul" }`
+# — which cargo's `[patch]` table (unlike a direct dependency) cannot express, so
+# the whole gilrs chain is republished as `-azul` forks that carry this rename
+# down: gilrs-azul -> gilrs-core-azul -> libudev-sys-azul.
+name = "libudev-sys-azul"
 version = "0.1.4"
 edition = "2018"
 license = "MIT"
@@ -15,7 +16,7 @@ authors = [
 ]
 repository = "https://github.com/fschutt/libudev-azul"
 homepage = "https://github.com/fschutt/libudev-azul"
-documentation = "https://docs.rs/libudev-azul"
+documentation = "https://docs.rs/libudev-sys-azul"
 readme = "README.md"
 keywords = ["udev", "libudev", "ffi", "dlopen", "cross-compile"]
 categories = ["external-ffi-bindings", "os::linux-apis"]
